@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Team</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-image: url('{{ url_for('static', filename='images/hmbgnd.jpeg') }}');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Arial', sans-serif;
+            color: #333;
+        }
+        .navbar {
+            background-color: rgba(14, 14, 14, 0.6);
+        }
+        .center-nav {
+            gap: 100px;
+        }
+        .navbar-nav .nav-link {
+            font-weight: bold;
+            color: white !important;
+            background-color: rgba(21, 21, 21, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+        .navbar-nav .nav-link:hover {
+            background-color: #1c1c1c;
+            color: azure !important;
+        }
+        .auth-link {
+            font-weight: bold;
+            color: #4b0404 !important;
+            background-color: #e2dcdc;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .auth-link:hover {
+            background-color: #222020;
+            color: wheat !important;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+        /* Team Section */
+        .team-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .team-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.4s ease-in-out, box-shadow 0.4s ease-in-out;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 260px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('{{ url_for('static', filename='images/team-bg.jpg') }}');
+            background-size: cover;
+            animation: fadeIn 1s ease-in-out;
+        }
+        .team-card:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 1;
+        }
+        .team-card-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        .team-card img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 6px solid #fff;
+            margin-top: 20px;
+            animation: bounceIn 1.2s ease-in-out;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .team-card h5 {
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin: 12px 0 8px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        .team-card p {
+            margin: 6px 0;
+            font-size: 0.95rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+        }
+        .student-card::after {
+            content: "Student";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(75, 101, 132, 0.8);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+            z-index: 3;
+            animation: slideIn 1s ease-in-out;
+        }
+        .supervisor-card::after {
+            content: "Supervisor";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(212, 160, 23, 0.8);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            z-index: 3;
+            animation: slideIn 1s ease-in-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .supervisor-card {
+            background: linear-gradient(135deg, #dfa511, #3c2f2f);
+            border: 2px solid #d4a017;
+        }
+        .student-card {
+            background: linear-gradient(135deg, #4b6584, #a3bffa);
+            border: 2px solid #4b6584;
+        }
+        .social-icons {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 2;
+        }
+        .social-icons a {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: transform 0.3s, background 0.3s;
+        }
+        .social-icons a:hover {
+            transform: scale(1.2);
+            background: rgba(255, 255, 255, 0.4);
+        }
+        /* Triangular Team Layout */
+        .team-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+        .supervisor-row {
+            display: flex;
+            justify-content: center;
+        }
+        .student-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+        /* Other Sections (Unchanged) */
+        .promo-panels .col-md-6:first-child > div {
+            background-color: #007bff;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-in-out;
+        }
+        .promo-panels .col-md-6:last-child > div {
+            background-color: #6c757d;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-in-out 0.2s backwards;
+        }
+        .cancer-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .ribbon-bg {
+            background-color: #a5d8e0;
+            position: relative;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .ribbon-img {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 100px solid #ff69b4;
+            transform: rotate(45deg);
+            top: 50%;
+            left: 50%;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+        .ribbon-img::before,
+        .ribbon-img::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 100px solid #ff69b4;
+        }
+        .ribbon-img::before {
+            transform: rotate(90deg);
+            top: -100px;
+            left: -50px;
+        }
+        .ribbon-img::after {
+            transform: rotate(-90deg);
+            top: -100px;
+            left: 0;
+        }
+        .cancer-title {
+            color: #007bff;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+        .icon-section {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        .icon-item {
+            text-align: center;
+            width: 30%;
+        }
+        .icon-item i {
+            font-size: 2.5rem;
+            color: #6c757d;
+            background-color: #e9ecef;
+            border-radius: 50%;
+            padding: 10px;
+            transition: transform 0.3s;
+        }
+        .icon-item i:hover {
+            transform: rotate(15deg);
+        }
+        .icon-item h3 {
+            color: #007bff;
+            font-size: 1.2rem;
+        }
+        .stats-bar {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: slideUp 1s ease-in-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-item i {
+            background-color: #6c757d;
+            border-radius: 50%;
+            padding: 10px;
+            font-size: 1.5rem;
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        /* AML Stages Section */
+        .stage-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .stage-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+            transition: transform 0.4s ease-in-out, box-shadow 0.4s ease-in-out, background-color 0.3s ease;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 280px;
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('{{ url_for('static', filename='images/team-bg.jpg') }}');
+            background-size: cover;
+            animation: fadeIn 1s ease-in-out;
+            padding: 20px;
+        }
+        .stage-card:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+        .stage-card-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+        }
+        .stage-logo {
+            width: 120px;
+            height: 120px;
+            background-size: cover;
+            background-position: center;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            border: 6px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: transform 0.3s ease;
+        }
+        .stage-card:hover .stage-logo {
+            transform: rotate(15deg);
+        }
+        .stage-card h5 {
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+        }
+        .stage-card p {
+            font-size: 1rem;
+            margin: 8px 0;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            line-height: 1.5;
+        }
+        .stage-card.normal {
+            background-color: #2ecc71;
+        }
+        .stage-card.normal:hover {
+            background-color: #27ae60;
+        }
+        .stage-card.initial {
+            background-color: #f1c40f;
+        }
+        .stage-card.initial:hover {
+            background-color: #f39c12;
+        }
+        .stage-card.medium {
+            background-color: #e67e22;
+        }
+        .stage-card.medium:hover {
+            background-color: #d35400;
+        }
+        .stage-card.dangerous {
+            background-color: #e74c3c;
+        }
+        .stage-card.dangerous:hover {
+            background-color: #c0392b;
+        }
+        .stage-card.normal::after {
+            content: "Normal";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(46, 204, 113, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            z-index: 3;
+            animation: slideIn 1s ease-in-out;
+        }
+        .stage-card.initial::after {
+            content: "Initial State";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(241, 196, 15, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            z-index: 3;
+            animation: slideIn 1s ease-in-out;
+        }
+        .stage-card.medium::after {
+            content: "Medium State";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(230, 126, 34, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            z-index: 3;
+            animation: slideIn 1s ease-in-out;
+        }
+        .stage-card.dangerous::after {
+            content: "Dangerous State";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            z-index: 3;
+            animation: slideIn 1s ease-in-out;
+        }
+        /* Methodology Section */
+        .methodology-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px auto;
+            max-width: 1200px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            margin-top: 60px;
+        }
+        .methodology-title {
+            color: #007bff;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        .methodology-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+        }
+        .step-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .step-card {
+            background: linear-gradient(135deg, #fbeded, #efb1b1);
+            border-radius: 15px;
+            padding: 20px;
+            width: 140px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        .step-card:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            background-color: #e9ecef;
+        }
+        .step-logo {
+            width: 60px;
+            height: 60px;
+            background-color: #007bff;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        .step-card:hover .step-logo {
+            transform: rotate(15deg);
+        }
+        .step-card h5 {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        .step-card p {
+            font-size: 0.9rem;
+            color: #555;
+            line-height: 1.4;
+        }
+        .arrow {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-top: 15px solid transparent;
+            border-bottom: 15px solid transparent;
+            z-index: 0;
+        }
+        .arrow-right {
+            border-left: 20px solid #007bff;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .arrow-down {
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 20px solid #007bff;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 100%;
+            margin-top: -10px;
+        }
+        .step-1 .step-logo { background-color: #2ecc71; }
+        .step-2 .step-logo { background-color: #3498db; }
+        .step-3 .step-logo { background-color: #9b59b6; }
+        .step-4 .step-logo { background-color: #e74c3c; }
+        .step-5 .step-logo { background-color: #f1c40f; }
+        .step-6 .step-logo { background-color: #e67e22; }
+        .step-7 .step-logo { background-color: #1abc9c; }
+        @media (max-width: 992px) {
+            .step-row {
+                flex-direction: column;
+                align-items: center;
+            }
+            .step-card {
+                margin-bottom: 30px;
+                width: 200px;
+            }
+            .arrow {
+                display: none;
+            }
+            .student-row {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body>
+    <!-- Navbar (Unchanged) -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand" href="{{ url_for('home') }}">Home</a>
+            <div class="collapse navbar-collapse justify-content-center">
+                <ul class="navbar-nav center-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('detect') }}">Detect AML</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('accuracy') }}">Performance Metrics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('info') }}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('team') }}">Development</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="d-flex align-items-center">
+                {% if session.get('logged_in') %}
+                <a class="auth-link" href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                <a class="auth-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Modal (Unchanged) -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="loginModalLabel">Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Methodology Section (Unchanged) -->
+    <div class="container methodology-section">
+        <h2 class="methodology-title">Project Methodology</h2>
+        <div class="methodology-steps">
+            <div class="step-row">
+                <div class="step-card step-1">
+                    <div class="step-logo"><i class="bi bi-database-fill"></i></div>
+                    <h5>1. Data Collection</h5>
+                    <p>Gathering medical imaging data and patient records for analysis.</p>
+                </div>
+                <div class="arrow arrow-right"></div>
+                <div class="step-card step-2">
+                    <div class="step-logo"><i class="bi bi-gear-fill"></i></div>
+                    <h5>2. Preprocessing</h5>
+                    <p>Cleaning and normalizing data for accurate model input.</p>
+                </div>
+                <div class="arrow arrow-right"></div>
+                <div class="step-card step-3">
+                    <div class="step-logo"><i class="bi bi-bar-chart-fill"></i></div>
+                    <h5>3. Feature Extraction</h5>
+                    <p>Identifying key patterns and features from the data.</p>
+                </div>
+                <div class="arrow arrow-right"></div>
+                <div class="step-card step-4">
+                    <div class="step-logo"><i class="bi bi-robot"></i></div>
+                    <h5>4. Model Training</h5>
+                    <p>Training the AI model with extracted features.</p>
+                </div>
+            </div>
+            <div class="step-row">
+                <div class="step-card step-5">
+                    <div class="step-logo"><i class="bi bi-check-circle-fill"></i></div>
+                    <h5>5. Evaluation</h5>
+                    <p>Assessing model performance and accuracy.</p>
+                </div>
+                <div class="arrow arrow-right"></div>
+                <div class="step-card step-6">
+                    <div class="step-logo"><i class="bi bi-lightbulb-fill"></i></div>
+                    <h5>6. Prediction</h5>
+                    <p>Using the model to predict disease stages.</p>
+                </div>
+                <div class="arrow arrow-right"></div>
+                <div class="step-card step-7">
+                    <div class="step-logo"><i class="bi bi-file-earmark-text-fill"></i></div>
+                    <h5>7. Report Generation</h5>
+                    <p>Generating detailed reports for medical use.</p>
+                </div>
+            </div>
+            <div class="arrow arrow-down" style="left: 12.5%;"></div>
+            <div class="arrow arrow-down" style="left: 37.5%;"></div>
+            <div class="arrow arrow-down" style="left: 62.5%;"></div>
+            <div class="arrow arrow-down" style="left: 87.5%;"></div>
+        </div>
+    </div>
+
+    <!-- Promo Panels (Unchanged) -->
+    <div class="container team-section">
+        <div class="row mt-5 promo-panels">
+            <div class="col-md-6">
+                <div>
+                    <h2 class="mb-3">Predict the Disease Stage</h2>
+                    <p>In this project you can predict the Stages of Blood Cancer Efficiently</p>
+                    <a href="#" class="text-white">Read More -></a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div>
+                    <h2 class="mb-3">Accurate Results</h2>
+                    <p>In this project We have Achieved about 98.6 Percentage Accuracy</p>
+                    <a href="#" class="text-white">Read More -></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancer Earlier Section (Unchanged) -->
+        <div class="mt-5 cancer-section">
+            <div class="row align-items-center">
+                <div class="col-md-5 ribbon-bg">
+                    <div class="ribbon-img"></div>
+                </div>
+                <div class="col-md-7 ps-4">
+                    <h1 class="cancer-title">Cancer Earlier</h1>
+                    <p>Accurate and timely detection of blood cancer is crucial for early diagnosis and effective treatment. Our deep learning-based model focuses on detecting blood cancer at an early stage using advanced AI techniques, ensuring that doctors and patients receive precise and reliable results. By analyzing medical imaging data and extracting key patterns, our system enhances diagnostic accuracy, reduces uncertainty, and supports timely medical intervention. This approach aims to improve patient outcomes, assist healthcare professionals, and contribute to the advancement of AI-driven medical diagnostics.</p>
+                    <div class="icon-section">
+                        <div class="icon-item">
+                            <i class="bi bi-code-slash"></i>
+                        </div>
+                        <div class="icon-item">
+                            <h3>98% Accuracy</h3>
+                            <p>This Project Produces 98.6 % Realtime Accuracy</p>
+                        </div>
+                        <div class="icon-item">
+                            <i class="bi bi-award"></i>
+                            <h3>Award Winning</h3>
+                            <p>We have integrated latest technologies in this project to achieve more user friendly operations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Stats Bar -->
+            <div class="stats-bar mt-4">
+                <div class="row">
+                    <div class="col-md-3 stat-item">
+                        <i class="bi bi-star"></i>
+                        <p>Images Trained</p>
+                        <div class="stat-value">16132</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <i class="bi bi-people"></i>
+                        <p>Number of Stages Predicted</p>
+                        <div class="stat-value">4</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <i class="bi bi-check-circle"></i>
+                        <p>Accuracy</p>
+                        <div class="stat-value">98%</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <i class="bi bi-cup-hot"></i>
+                        <p>Number of Epoches</p>
+                        <div class="stat-value">60</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AML Stages Section (Unchanged) -->
+        <div class="container stage-section">
+            <h2 class="text-center mb-5" style="color: #007bff; font-weight: 700;">AML Stages</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-3 d-flex justify-content-center">
+                    <div class="stage-card normal">
+                        <div class="stage-card-content">
+                            <div class="stage-logo"><i class="bi bi-heart-fill"></i></div>
+                            <h5>Normal</h5>
+                            <p>This stage represents a healthy state with no detectable AML. Blood counts are normal, and there are no signs of leukemia cells (blasts) in the bone marrow or peripheral blood. This is the baseline before any disease onset.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex justify-content-center">
+                    <div class="stage-card initial">
+                        <div class="stage-card-content">
+                            <div class="stage-logo"><i class="bi bi-droplet-fill"></i></div>
+                            <h5>Initial State</h5>
+                            <p>This stage indicates the early detection of AML, where a small number of abnormal blast cells (typically <20% in bone marrow) begin to appear. Symptoms might be mild or absent, and the disease is often manageable with prompt treatment.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex justify-content-center">
+                    <div class="stage-card medium">
+                        <div class="stage-card-content">
+                            <div class="stage-logo"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                            <h5>Medium State</h5>
+                            <p>At this stage, the disease progresses with an increased presence of blast cells (20-50% in bone marrow), leading to noticeable symptoms such as fatigue, infections, or anemia. Treatment becomes critical to prevent further advancement.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex justify-content-center">
+                    <div class="stage-card dangerous">
+                        <div class="stage-card-content">
+                            <div class="stage-logo"><i class="bi bi-skull"></i></div>
+                            <h5>Dangerous State</h5>
+                            <p>This is the advanced stage where blast cells dominate (>50% in bone marrow), causing severe symptoms like organ damage, significant blood count abnormalities, and life-threatening complications. Immediate aggressive treatment is required.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section (Triangular Layout) -->
+        <div class="container team-section">
+            <h2 class="text-center mb-5" style="color: #007bff; font-weight: 700;">Our Development Team</h2>
+            <div class="team-container">
+                <!-- Supervisor Row -->
+                <div class="supervisor-row">
+                    <div class="team-card supervisor-card">
+                        <div class="social-icons">
+                            <a href="#"><i class="bi bi-twitter"></i></a>
+                            <a href="#"><i class="bi bi-facebook"></i></a>
+                            <a href="#"><i class="bi bi-linkedin"></i></a>
+                            <a href="#"><i class="bi bi-instagram"></i></a>
+                        </div>
+                        <div class="team-card-content">
+                            <img src="{{ url_for('static', filename='images/sup.png') }}" alt="Supervisor">
+                            <h5>Mr Jamir Ahmed</h5>
+                            <p>Designation: Assistant Professor</p>
+                            <p>Contact: 01812519192</p>
+                            <p>Email: supervisor@example.com</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Student Row -->
+                <div class="student-row">
+                    <div class="team-card student-card">
+                        <div class="social-icons">
+                            <a href="#"><i class="bi bi-twitter"></i></a>
+                            <a href="https://www.facebook.com/rishadul.islam.925"><i class="bi bi-facebook"></i></a>
+                            <a href="#"><i class="bi bi-linkedin"></i></a>
+                            <a href="#"><i class="bi bi-instagram"></i></a>
+                        </div>
+                        <div class="team-card-content">
+                            <img src="{{ url_for('static', filename='images/Rishad.jpg') }}" alt="Student 1">
+                            <h5>Md Reshadul Islam</h5>
+                            <p>ID: 666-58-06</p>
+                            <p>Contact: 01881919147</p>
+                            <p>Email: reshadulislam06@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="team-card student-card">
+                        <div class="social-icons">
+                            <a href="#"><i class="bi bi-twitter"></i></a>
+                            <a href="#"><i class="bi bi-facebook"></i></a>
+                            <a href="#"><i class="bi bi-linkedin"></i></a>
+                            <a href="#"><i class="bi bi-instagram"></i></a>
+                        </div>
+                        <div class="team-card-content">
+                            <img src="{{ url_for('static', filename='images/st2.png') }}" alt="Student 2">
+                            <h5>Suyailim Mhammad</h5>
+                            <p>ID: 666-58-30</p>
+                            <p>Contact: 01323939203</p>
+                            <p>Email: suyailims@gmail.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

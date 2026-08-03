@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Info</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- AOS Animation CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            background: url('{{ url_for('static', filename='images/cell.webp') }}') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
+        body.light-mode {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        body.dark-mode {
+            background-color: #222;
+            color: #f8f9fa;
+        }
+        .navbar {
+            background-color: #353535;
+        }
+        .center-nav {
+            gap: 100px;
+        }
+        .navbar-nav .nav-link {
+            font-weight: bold;
+            color: white !important;
+            background-color: rgba(243, 216, 216, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+        .navbar-nav .nav-link:hover {
+            background-color: #050404;
+            color: azure !important;
+        }
+        .auth-link {
+            font-weight: bold;
+            color: #4b0404 !important;
+            background-color: #e2dcdc;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: 0.3s;
+            text-decoration: none;
+            margin-left: 10px;
+        }
+        .auth-link:hover {
+            background-color: #222020;
+            color: wheat !important;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+        .main-title {
+            font-weight: 900;
+            font-size: 3rem;
+            text-align: center;
+            margin: 40px 0 30px 0;
+            background: rgb(247, 16, 4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .info-section {
+            border-radius: 20px;
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .info-section h3 {
+            font-weight: 900;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff4b2b, #ff416c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .info-section h5 {
+            font-weight: 800;
+            margin-top: 15px;
+            color: #333;
+        }
+        .info-section p, .info-section ul {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #222;
+        }
+        .info-section ul li {
+            margin-bottom: 8px;
+        }
+        .bg1 { background: rgba(238, 178, 178, 0.9); color: #fff; }
+        .bg2 { background: rgba(206, 226, 238, 0.9); color: #222; }
+        .bg3 { background: rgba(186, 220, 228, 0.9); color: #222; }
+        .bg4 { background: rgba(227, 241, 238, 0.9); color: #fff; }
+        .bg5 { background: rgba(222, 218, 238, 0.9); color: #fff; }
+        .back-btn {
+            display: block;
+            width: 280px;
+            margin: 30px auto;
+            font-weight: 800;
+            font-size: 1.3rem;
+            padding: 12px 0;
+            text-align: center;
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            background: linear-gradient(45deg, #f21010, #7906e6);
+            transition: transform 0.3s ease;
+            text-decoration: none;
+        }
+        .back-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(45deg, #05c0dd, #81ec06);
+            color: #fff;
+        }
+        .translate-btn {
+            display: inline-block;
+            width: 220px;
+            margin: 15px 10px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            padding: 12px 0;
+            text-align: center;
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(45deg, #64bf4a, #065ce6);
+            transition: transform 0.3s ease;
+        }
+        .translate-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(45deg, #7906e6, #f21010);
+        }
+        /* Initially show English content, hide Bangla */
+        #bangla-content {
+            display: none;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+      <div class="container d-flex justify-content-between align-items-center">
+        <!-- Left side: Home -->
+        <a class="navbar-brand" href="{{ url_for('home') }}">Home</a>
+
+        <!-- Center: Detect AML, Accuracy, About & Team -->
+        <div class="collapse navbar-collapse justify-content-center">
+          <ul class="navbar-nav center-nav">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('detect') }}">Detect AML</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('accuracy') }}">Performance Metrics</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('team') }}">Development</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('info') }}">About</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right side: Login/Logout, Registration -->
+        <div class="d-flex align-items-center">
+          {% if session.get('logged_in') %}
+            <a class="auth-link" href="{{ url_for('logout') }}">Logout</a>
+          {% else %}
+            <a class="auth-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
+            <a class="auth-link" href="#" data-bs-toggle="modal" data-bs-target="#registrationModal">Registration</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="loginModalLabel">Login</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            {% if error %}
+              <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+            <form method="POST" action="{{ url_for('login') }}">
+              <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Login</button>
+                <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal" data-bs-dismiss="modal">Forgotten Password</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal fade" id="registrationModal" tabindex="-1" aria-labelledby="registrationModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="registrationModalLabel">Registration</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            {% if registration_error %}
+              <div class="alert alert-danger">{{ registration_error }}</div>
+            {% endif %}
+            {% if registration_success %}
+              <div class="alert alert-success">{{ registration_success }}</div>
+            {% endif %}
+            <form method="POST" action="{{ url_for('register') }}">
+              <div class="mb-3">
+                <label for="reg_username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="reg_username" name="username" required>
+              </div>
+              <div class="mb-3">
+                <label for="reg_email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="reg_email" name="email" required>
+              </div>
+              <div class="mb-3">
+                <label for="reg_password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="reg_password" name="password" required>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Register</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forgotten Password Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="forgotPasswordModalLabel">Forgotten Password</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            {% if forgot_password_error %}
+              <div class="alert alert-danger">{{ forgot_password_error }}</div>
+            {% endif %}
+            <form id="forgotPasswordForm" method="POST" action="{{ url_for('forgot_password') }}">
+              <div class="mb-3">
+                <label for="forgot_username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="forgot_username" name="username" required>
+              </div>
+              <div class="mb-3">
+                <label for="forgot_email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="forgot_email" name="email" required>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Continue</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OTP Verification and Password Reset Modal -->
+    <div class="modal fade" id="otpModal" tabindex="-1" aria-labelledby="otpModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="otpModalLabel">Verify OTP & Reset Password</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            {% if otp_error %}
+              <div class="alert alert-danger">{{ otp_error }}</div>
+            {% endif %}
+            {% if otp_success %}
+              <div class="alert alert-success">{{ otp_success }}</div>
+            {% endif %}
+            <form method="POST" action="{{ url_for('verify_otp') }}">
+              <input type="hidden" id="otp_username" name="username" value="{{ session.get('reset_username', '') }}">
+              <div class="mb-3">
+                <label for="otp" class="form-label">Enter OTP</label>
+                <input type="text" class="form-control" id="otp" name="otp" placeholder="Enter 6-digit OTP" required>
+              </div>
+              <div class="mb-3">
+                <label for="new_password" class="form-label">New Password</label>
+                <input type="password" class="form-control" id="new_password" name="new_password" placeholder="Enter new password" required>
+              </div>
+              <div class="mb-3">
+                <label for="confirm_password" class="form-label">Confirm Password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Confirm new password" required>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="container">
+        <h1 class="main-title" data-aos="zoom-in">About Acute Myeloid Leukemia</h1>
+
+        <!-- English Content -->
+        <div id="english-content">
+          <div class="info-section bg1" data-aos="fade-left">
+              <h3>Definition</h3>
+              <p>Acute Myeloid Leukemia (AML) is a type of rapidly progressing blood cancer where abnormal, immature white blood cells (blast cells) grow excessively in the bone marrow. These abnormal cells replace normal blood cells and stop the normal functioning of blood, leading to weakened immunity, bleeding, weakness, and other physical problems. AML progresses quickly and requires prompt treatment.</p>
+          </div>
+
+          <div class="info-section bg2" data-aos="fade-right">
+              <h3>Causes of AML</h3>
+              <p>Acute Myeloid Leukemia (AML) occurs when the cells in the bone marrow that produce blood cells undergo abnormal changes (mutations), resulting in:</p>
+              <ul>
+                  <li><strong>Genetic Mutation:</strong> Damage to the DNA of bone marrow cells causes them to grow abnormally and immaturely.</li>
+                  <li><strong>Chemical Exposure:</strong> Exposure to harmful chemicals like benzene or cigarette smoking damages cells.</li>
+                  <li><strong>Radiation Exposure:</strong> High amounts of radiation (X-rays or other types) damage bone marrow cells.</li>
+                  <li><strong>Age:</strong> The risk of AML increases with age.</li>
+                  <li><strong>Previous Cancer Treatment:</strong> Chemotherapy or radiotherapy for other cancers can increase the risk of AML.</li>
+                  <li><strong>Blood Disorders:</strong> Some prior bone marrow disorders (like myelodysplastic syndrome) can develop into AML.</li>
+              </ul>
+          </div>
+
+          <div class="info-section bg3" data-aos="flip-left">
+              <h3>Symptoms Seen in AML Patients</h3>
+              <h5>1. Common Symptoms</h5>
+              <ul>
+                  <li>Fatigue and weakness — due to low blood count</li>
+                  <li>Sudden fever — caused by infection</li>
+                  <li>Shortness of breath — due to low oxygen levels</li>
+                  <li>Bleeding — such as from the nose or gums, or prolonged bleeding from minor injuries</li>
+                  <li>Bruising or small red spots on the skin — due to low platelet count</li>
+                  <li>Unexplained weight loss</li>
+                  <li>Bone or joint pain — due to excess cancer cells in the bone marrow</li>
+              </ul>
+              <h5>2. Signs Found in Physical Examination</h5>
+              <ul>
+                  <li>Abdominal swelling — due to enlargement of the liver or spleen</li>
+                  <li>Enlarged spleen</li>
+                  <li>Swollen lymph nodes</li>
+                  <li>Low blood pressure</li>
+                  <li>Skin rash (less common)</li>
+              </ul>
+          </div>
+
+          <div class="info-section bg4" data-aos="fade-up">
+              <h3>Treatment Methods</h3>
+              <ul>
+                  <li><strong>Chemotherapy (Medicine-based treatment):</strong> Medicines are given to destroy cancer cells. Initially, medicines are given to quickly reduce the disease, followed by additional medicines to fully eradicate it.</li>
+                  <li><strong>Bone Marrow Transplant:</strong> When chemotherapy is not sufficient, healthy bone marrow cells are transplanted. This is a very important and complex treatment.</li>
+                  <li><strong>Radiation Therapy:</strong> Light (radiation) is used to destroy cancer cells in certain parts of the body.</li>
+                  <li><strong>Supportive Care:</strong>
+                    <ul>
+                      <li>Blood transfusions to stop bleeding</li>
+                      <li>Medicines to prevent infection</li>
+                      <li>Other supportive measures to improve the patient's condition</li>
+                    </ul>
+                  </li>
+              </ul>
+          </div>
+
+          <div class="info-section bg5" data-aos="fade-down">
+              <h3>Prevention</h3>
+              <ul>
+                  <li>Avoid harmful chemicals and radiation.</li>
+                  <li>Quit smoking.</li>
+                  <li>Maintain a healthy diet and exercise regularly.</li>
+                  <li>Visit the doctor regularly for check-ups.</li>
+              </ul>
+          </div>
+        </div>
+
+        <!-- Bangla Content -->
+        <div id="bangla-content">
+          <div class="info-section bg1" data-aos="fade-left">
+              <h3>সংজ্ঞা</h3>
+              <p>অ্যাকিউট মায়েলয়েড লিউকেমিয়া (AML) হল দ্রুত অগ্রসর হওয়া রক্তের ক্যান্সার, যেখানে অস্বাভাবিক, অপরিণত সাদা রক্ত কণিকা অতিরিক্তভাবে হাড়ের মজ্জায় বৃদ্ধি পায়। এই অস্বাভাবিক কণিকাগুলি সাধারণ রক্ত কণিকাগুলিকে প্রতিস্থাপন করে এবং রক্তের স্বাভাবিক কার্যকারিতা বন্ধ করে দেয়, যার ফলে রোগ প্রতিরোধ ক্ষমতা দুর্বল হয়, রক্তপাত হয়, দুর্বলতা এবং অন্যান্য শারীরিক সমস্যা হয়। AML দ্রুত অগ্রসর হয় এবং দ্রুত চিকিৎসার প্রয়োজন হয়।</p>
+          </div>
+
+          <div class="info-section bg2" data-aos="fade-right">
+              <h3>AML এর কারণসমূহ</h3>
+              <p>অ্যাকিউট মায়েলয়েড লিউকেমিয়া (AML) ঘটে যখন হাড়ের মজ্জায় থাকা রক্ত উৎপাদনকারী কোষগুলি অস্বাভাবিক পরিবর্তন (মিউটেশন) হয়, যার ফলে:</p>
+              <ul>
+                  <li><strong>জেনেটিক মিউটেশন:</strong> হাড়ের মজ্জার কোষগুলির DNA ক্ষতিগ্রস্ত হয়ে তাদের অস্বাভাবিক ও অপরিণত বৃদ্ধি ঘটে।</li>
+                  <li><strong>রাসায়নিক সংস্পর্শ:</strong> বেঞ্জিন বা সিগারেট ধূমপানের মতো ক্ষতিকর রাসায়নিকের সংস্পর্শ কোষগুলিকে ক্ষতিগ্রস্ত করে।</li>
+                  <li><strong>রেডিয়েশন সংস্পর্শ:</strong> উচ্চ মাত্রার রেডিয়েশন (এক্স-রে বা অন্যান্য) হাড়ের মজ্জার কোষকে ক্ষতিগ্রস্ত করে।</li>
+                  <li><strong>বয়স:</strong> বয়স বাড়ার সাথে AML এর ঝুঁকি বৃদ্ধি পায়।</li>
+                  <li><strong>আগের ক্যান্সার চিকিৎসা:</strong> অন্যান্য ক্যান্সারের জন্য কেমোথেরাপি বা রেডিয়েশন চিকিৎসা AML এর ঝুঁকি বাড়াতে পারে।</li>
+                  <li><strong>রক্তের রোগ:</strong> কিছু পূর্ববর্তী হাড়ের মজ্জার রোগ (যেমন মায়েলোডিসপ্লাস্টিক সিন্ড্রোম) AML এ পরিণত হতে পারে।</li>
+              </ul>
+          </div>
+
+          <div class="info-section bg3" data-aos="flip-left">
+              <h3>AML রোগীদের লক্ষণসমূহ</h3>
+              <h5>১. সাধারণ লক্ষণসমূহ</h5>
+              <ul>
+                  <li>অবসাদ ও দুর্বলতা — কম রক্তের কারণে</li>
+                  <li>হঠাৎ জ্বর — সংক্রমণের কারণে</li>
+                  <li>শ্বাসকষ্ট — অক্সিজেনের অভাবে</li>
+                  <li>রক্তপাত — নাক বা মাড়ি থেকে বা ছোট আঘাত থেকেও দীর্ঘস্থায়ী রক্তপাত</li>
+                  <li>চামড়ায় ছোট ছোট লাল দাগ বা স্ফীতি — প্লেটলেটের অভাবে</li>
+                  <li>অজানা ওজন হ্রাস</li>
+                  <li>হাড় বা জয়েন্টে ব্যথা — হাড়ের মজ্জায় অতিরিক্ত ক্যান্সার কোষ থাকার কারণে</li>
+              </ul>
+              <h5>২. শারীরিক পরীক্ষায় পাওয়া লক্ষণসমূহ</h5>
+              <ul>
+                  <li>পেট ফোলা — লিভার বা স্প্লিনের বড় হওয়ার কারণে</li>
+                  <li>স্প্লিন বড় হওয়া</li>
+                  <li>লিম্ফ নোড ফুলে যাওয়া</li>
+                  <li>রক্তচাপ কমে যাওয়া</li>
+                  <li>চামড়ায় র‍্যাশ (কম দেখা যায়)</li>
+              </ul>
+          </div>
+
+          <div class="info-section bg4" data-aos="fade-up">
+              <h3>চিকিৎসা পদ্ধতি</h3>
+              <ul>
+                  <li><strong>কেমোথেরাপি (ঔষধভিত্তিক চিকিৎসা):</strong> ক্যান্সার কোষ ধ্বংসের জন্য ঔষধ দেয়া হয়। প্রথমে দ্রুত রোগ কমাতে ঔষধ দেয়া হয়, পরে সম্পূর্ণ নির্মূলের জন্য অতিরিক্ত ঔষধ।</li>
+                  <li><strong>হাড়ের মজ্জা প্রতিস্থাপন:</strong> কেমোথেরাপি পর্যাপ্ত না হলে সুস্থ মজ্জা প্রতিস্থাপন করা হয়। এটি একটি জটিল ও গুরুত্বপূর্ণ চিকিৎসা।</li>
+                  <li><strong>রেডিয়েশন থেরাপি:</strong> শরীরের নির্দিষ্ট অংশে আলো বা রেডিয়েশন ব্যবহার করে ক্যান্সার কোষ ধ্বংস করা হয়।</li>
+                  <li><strong>সহায়ক যত্ন:</strong>
+                    <ul>
+                      <li>রক্ত ট্রান্সফিউশন রক্তপাত বন্ধ করতে</li>
+                      <li>সংক্রমণ প্রতিরোধে ঔষধ</li>
+                      <li>রোগীর অবস্থা উন্নত করার অন্যান্য সহায়ক ব্যবস্থা</li>
+                    </ul>
+                  </li>
+              </ul>
+          </div>
+
+          <div class="info-section bg5" data-aos="fade-down">
+              <h3>প্রতিরোধ</h3>
+              <ul>
+                  <li>ক্ষতিকর রাসায়নিক ও রেডিয়েশন থেকে দূরে থাকা।</li>
+                  <li>ধূমপান ত্যাগ করা।</li>
+                  <li>সুস্থ খাদ্যাভাস বজায় রাখা ও নিয়মিত ব্যায়াম করা।</li>
+                  <li>নিয়মিত ডাক্তার দেখানো।</li>
+              </ul>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div style="text-align: center;">
+          <button class="translate-btn" id="translateBtn" onclick="toggleLanguage()">English to Bangla</button>
+          <a href="{{ url_for('home') }}" class="back-btn">Back to Home</a>
+        </div>
+    </div>
+
+    <!-- AOS Animation JS -->
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      AOS.init({
+        duration: 1400,
+        once: true
+      });
+
+      function toggleLanguage() {
+        const engDiv = document.getElementById("english-content");
+        const bnDiv = document.getElementById("bangla-content");
+        const btn = document.getElementById("translateBtn");
+
+        if (engDiv.style.display === "none") {
+          engDiv.style.display = "block";
+          bnDiv.style.display = "none";
+          btn.innerText = "English to Bangla";
+        } else {
+          engDiv.style.display = "none";
+          bnDiv.style.display = "block";
+          btn.innerText = "Bangla to English";
+        }
+      }
+
+      // Pass username from Forgot Password form to OTP modal
+      document.addEventListener('DOMContentLoaded', function() {
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        forgotPasswordForm.addEventListener('submit', function(event) {
+          const username = document.getElementById('forgot_username').value;
+          const otpUsernameInput = document.getElementById('otp_username');
+          if (otpUsernameInput && username) {
+            otpUsernameInput.value = username;
+            console.log('Username set in OTP form:', username);
+          } else {
+            console.error('Error: Could not set username in OTP form');
+          }
+        });
+
+        // Auto-open OTP modal if show_otp_modal is true
+        {% if show_otp_modal %}
+          const otpModal = new bootstrap.Modal(document.getElementById('otpModal'));
+          otpModal.show();
+        {% endif %}
+      });
+    </script>
+</body>
+</html>

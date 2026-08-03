@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Accuracy Metrics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #e6f0fa 0%, #ffffff 100%);
+            color: #333;
+            font-family: 'Roboto', Arial, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .navbar {
+            background-color: #1a3c6e;
+            padding: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffffff !important;
+            letter-spacing: 1px;
+            margin-left: 20px;
+        }
+        .navbar-nav .nav-link {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff !important;
+            padding: 6px 12px;
+            border-radius: 35px;
+            margin: 0 3px;
+            transition: all 0.3s ease;
+            line-height: 1.2;
+        }
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            background-color: #ffffff;
+            color: #1a3c6e !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .auth-link {
+            color: #fcf7f7 !important;
+            font-weight: 500;
+            font-size: 1.2rem;
+            padding: 6px 12px;
+            border-radius: 35px;
+            transition: all 0.3s ease;
+            margin-right: 20px;
+            text-decoration: none;
+        }
+        .auth-link:hover {
+            background-color: #dfdcdc;
+            color: #1a3c6e !important;
+        }
+        .container {
+            max-width: 1000px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin: 30px auto;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a3c6e;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .graph-container {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #00695c;
+            border-radius: 10px;
+            background: #f9fbfd;
+            display: none;
+        }
+        .graph-container.active {
+            display: block;
+        }
+        .plotly-graph {
+            height: 400px;
+        }
+        .remarks {
+            font-size: 1rem;
+            color: #4527a0;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .recommendation {
+            font-size: 1rem;
+            color: #d81b60;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        .result-normal {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .result-aml {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .alert-info {
+            font-size: 1rem;
+            text-align: center;
+            background-color: #e6f0fa;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .back-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            background-color: #1a3c6e;
+            color: #ffffff;
+            border: none;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background-color: #ffffff;
+            color: #1a3c6e;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="d-flex justify-content-between align-items-center w-100 px-3">
+            <a class="navbar-brand" href="{{ url_for('home') }}">AML Detection System</a>
+            <div class="collapse navbar-collapse justify-content-center">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link active" onclick="showGraph('confusion-matrix')">Confusion Matrix</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showGraph('roc-curve')">ROC Curve</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showGraph('precision-recall')">Precision-Recall</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showGraph('histogram')">Histogram</a></li>
+                </ul>
+            </div>
+            <a class="auth-link" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Performance Metrics</h1>
+
+        {% if predicted_class and predicted_class != "Prediction Error" %}
+        <div class="text-center mb-4">
+            <p class="{% if predicted_class == 'Normal AML (Benign)' %}result-normal{% else %}result-aml{% endif %}">
+                Predicted: {{ predicted_class }}
+            </p>
+            {% if uploaded_image_url %}
+            <img src="{{ uploaded_image_url }}" alt="Uploaded Image" style="max-width: 150px; border: 2px solid #00695c; border-radius: 8px; margin: 10px 0;">
+            {% endif %}
+            <p class="remarks"><strong>Remarks:</strong> {{ remarks }}</p>
+            <p class="recommendation"><strong>Recommendation:</strong> {{ recommendation }}</p>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            {{ remarks or "Please make a prediction in Detect AML to view performance metrics." }}
+            {% if recommendation %}
+            <p><strong>Recommendation:</strong> {{ recommendation }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if metrics and predicted_class != "Prediction Error" %}
+        <div class="graph-container active" id="confusion-matrix">
+            <h3>{{ metrics.confusion_matrix.title }}</h3>
+            <div id="cm-plot" class="plotly-graph"></div>
+            <p class="remarks"><strong>Remarks:</strong> {{ metrics.confusion_matrix.remarks }}</p>
+            <p class="recommendation"><strong>Recommendation:</strong> {{ recommendation }}</p>
+        </div>
+
+        <div class="graph-container" id="roc-curve">
+            <h3>{{ metrics.roc_curve.title }}</h3>
+            <div id="roc-plot" class="plotly-graph"></div>
+            <p class="remarks"><strong>Remarks:</strong> {{ metrics.roc_curve.remarks }}</p>
+            <p class="recommendation"><strong>Recommendation:</strong> {{ recommendation }}</p>
+        </div>
+
+        <div class="graph-container" id="precision-recall">
+            <h3>{{ metrics.precision_recall.title }}</h3>
+            <div id="pr-plot" class="plotly-graph"></div>
+            <p class="remarks"><strong>Remarks:</strong> {{ metrics.precision_recall.remarks }}</p>
+            <p class="recommendation"><strong>Recommendation:</strong> {{ recommendation }}</p>
+        </div>
+
+        <div class="graph-container" id="histogram">
+            <h3>{{ metrics.histogram.title }}</h3>
+            <div id="hist-plot" class="plotly-graph"></div>
+            <p class="remarks"><strong>Remarks:</strong> {{ metrics.histogram.remarks }}</p>
+            <p class="recommendation"><strong>Recommendation:</strong> {{ recommendation }}</p>
+        </div>
+        {% endif %}
+
+        <button class="back-btn" onclick="goHome()">Back to Homepage</button>
+    </div>
+
+    <script>
+        function showGraph(graphId) {
+            var graphs = document.querySelectorAll('.graph-container');
+            graphs.forEach(function(graph) {
+                graph.classList.remove('active');
+            });
+            document.getElementById(graphId).classList.add('active');
+            var navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            navLinks.forEach(function(link) {
+                link.classList.remove('active');
+            });
+            document.querySelector(`.nav-link[onclick="showGraph('${graphId}')"]`).classList.add('active');
+        }
+
+        function goHome() {
+            window.location.href = "{{ url_for('home') }}";
+        }
+
+        {% if metrics and predicted_class != "Prediction Error" %}
+        var cmData = [{
+            type: 'heatmap',
+            z: {{ metrics.confusion_matrix.data|tojson }},
+            x: {{ metrics.confusion_matrix.labels|tojson }},
+            y: {{ metrics.confusion_matrix.labels|tojson }},
+            colorscale: {% if predicted_class == 'Normal AML (Benign)' %}'Greens'{% else %}'Reds'{% endif %}
+        }];
+        var cmLayout = {
+            title: '{{ metrics.confusion_matrix.title }}',
+            xaxis: { title: 'Predicted' },
+            yaxis: { title: 'True' }
+        };
+        Plotly.newPlot('cm-plot', cmData, cmLayout);
+
+        var rocData = [
+            {% for label, data in metrics.roc_curve.data.items() %}
+            {
+                x: {{ data.fpr|tojson }},
+                y: {{ data.tpr|tojson }},
+                type: 'scatter',
+                mode: 'lines',
+                name: '{{ label }} (AUC: {{ metrics.roc_curve.auc[label]|round(2) }})',
+                line: { color: {% if label == 'Benign' %}'#28a745'{% elif label == 'Early' %}'#ffc107'{% elif label == 'Pre' %}'#ff9800'{% else %}'#dc3545'{% endif %} }
+            },
+            {% endfor %}
+        ];
+        var rocLayout = {
+            title: '{{ metrics.roc_curve.title }}',
+            xaxis: { title: 'False Positive Rate' },
+            yaxis: { title: 'True Positive Rate' },
+            showlegend: true
+        };
+        Plotly.newPlot('roc-plot', rocData, rocLayout);
+
+        var prData = [
+            {% for label, data in metrics.precision_recall.data.items() %}
+            {
+                x: {{ data.recall|tojson }},
+                y: {{ data.precision|tojson }},
+                type: 'scatter',
+                mode: 'lines',
+                name: '{{ label }}',
+                line: { color: {% if label == 'Benign' %}'#28a745'{% elif label == 'Early' %}'#ffc107'{% elif label == 'Pre' %}'#ff9800'{% else %}'#dc3545'{% endif %} }
+            },
+            {% endfor %}
+        ];
+        var prLayout = {
+            title: '{{ metrics.precision_recall.title }}',
+            xaxis: { title: 'Recall' },
+            yaxis: { title: 'Precision' },
+            showlegend: true
+        };
+        Plotly.newPlot('pr-plot', prData, prLayout);
+
+        var histData = [{
+            x: {{ metrics.histogram.data|tojson }},
+            type: 'histogram',
+            xbins: { size: 0.1 },
+            marker: { color: {% if predicted_class == 'Normal AML (Benign)' %}'#28a745'{% else %}'#dc3545'{% endif %} }
+        }];
+        var histLayout = {
+            title: '{{ metrics.histogram.title }}',
+            xaxis: { title: 'Confidence Score' },
+            yaxis: { title: 'Count' }
+        };
+        Plotly.newPlot('hist-plot', histData, histLayout);
+        {% endif %}
+    </script>
+</body>
+</html>
